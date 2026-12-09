@@ -277,6 +277,29 @@
 
   html.paged .band { padding:68px 0 52px; box-sizing:border-box; }
   html.paged.tall .band { padding:58px 0 46px; }
+
+  /* narrow screens: logo on the left, menu button on the right, links in a drop-down */
+  .f-menu { display:none; }
+  @media (max-width:720px){
+    html .frame .f-menu { display:grid; gap:5px; align-content:center; justify-items:end; position:absolute; right:6px; top:3px; width:44px; height:44px;
+      padding:0 10px; background:none; border:0; color:inherit; cursor:pointer; pointer-events:auto; z-index:2; }
+    .f-menu i { display:block; height:1.5px; width:22px; background:currentColor; transition:transform .25s ease, opacity .2s ease, width .25s ease; }
+    .f-menu i:nth-child(2) { width:15px; }
+    .frame.open .f-menu i:nth-child(1) { transform:translateY(6.5px) rotate(45deg); }
+    .frame.open .f-menu i:nth-child(2) { opacity:0; }
+    .frame.open .f-menu i:nth-child(3) { transform:translateY(-6.5px) rotate(-45deg); }
+    html .frame #f-nav { display:none; position:absolute; left:0; right:0; top:50px; height:auto; max-width:none; overflow:visible; white-space:normal;
+      flex-direction:column; align-items:stretch; gap:0; padding:6px 0 10px; z-index:1; pointer-events:auto;
+      background:color-mix(in srgb, var(--bar, var(--ground)) 96%, transparent);
+      -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px);
+      border-bottom:1px solid color-mix(in srgb, currentColor 14%, transparent); }
+    html .frame.open #f-nav { display:flex; }
+    html .frame #f-nav a { opacity:1; padding:14px 18px; font-size:12px; letter-spacing:.16em; border-top:1px solid color-mix(in srgb, currentColor 8%, transparent); }
+    html .frame #f-nav a.cur { text-decoration:none; }
+    html .frame .f-brand { left:14px; top:11px; }
+    html.paged.tall .frame::before { height:50px; }
+  }
+  @media (prefers-reduced-motion:reduce){ .f-menu i { transition:none; } }
 </style>
 </head>
 <body>
@@ -475,9 +498,10 @@
 
 <div class="frame">
   <a class="f-brand" href="#cover"><img src="/logo.png" alt="" width="30" height="30"><span>Yangline</span><span class="f-label"></span></a>
-  <nav class="f-nav" aria-label="Pages">
+  <nav class="f-nav" id="f-nav" aria-label="Pages">
     <a href="#ridgeline">Winery<sup>1</sup></a><a href="#mistfall">Onsen<sup>2</sup></a><a href="#stillwater">Museum<sup>3</sup></a><a href="#amber">Atelier<sup>4</sup></a><a href="#contact">Contact</a>
   </nav>
+  <button class="f-menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="f-nav"><i></i><i></i><i></i></button>
   <span class="f-side f-left" aria-hidden="true"></span>
   <span class="f-side f-right" aria-hidden="true">Scroll down</span>
   <span class="f-bar" aria-hidden="true"><i></i></span>
@@ -547,6 +571,16 @@ lb.addEventListener('click',close);document.addEventListener('keydown',function(
 (function(){var b=document.querySelector('.orbit');if(!b)return;
 function t(){b.classList.toggle('on',window.scrollY>window.innerHeight*0.6);}
 window.addEventListener('scroll',t,{passive:true});t();})();
+</script>
+
+<script>
+(function(){var f=document.querySelector('.frame');if(!f)return;var b=f.querySelector('.f-menu');if(!b)return;
+function set(o){f.classList.toggle('open',o);b.setAttribute('aria-expanded',o?'true':'false');}
+b.addEventListener('click',function(e){e.stopPropagation();set(!f.classList.contains('open'));});
+f.querySelector('.f-nav').addEventListener('click',function(e){if(e.target.closest('a'))set(false);});
+document.addEventListener('click',function(e){if(!f.contains(e.target))set(false);});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')set(false);});
+window.addEventListener('scroll',function(){if(f.classList.contains('open'))set(false);},{passive:true});})();
 </script>
 </body>
 </html>
